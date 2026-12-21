@@ -41,6 +41,7 @@ it is useful outside CodingBooth too.
 | `bat` | bat, from crates.io with `cargo install --locked` and its default features | per Ubuntu + arch | `bin/bat` plus the crate's licence files |
 | `make` | GNU Make at a pinned release, for a booth that names one instead of Ubuntu's package; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/make`, `include/`, `share/`), built at `/opt/make/make-<version>` |
 | `bash` | GNU Bash 5.x releases beside the image's own shell (3.2 is in Bash32Ubuntu); version is the tarball's, `5.2.37` or `5.3`; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/bash`, `lib/`, `include/`, `share/`), built at `/opt/bash/bash-<version>` |
+| `antt` | AnTT, the proof assistant of Anthropic's Rattle (anthropics/rattle, `antt/`); upstream publishes no releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only (`ARCHES`), as upstream tests it | per Ubuntu + arch | `bin/antt`, `bin/antt-core`, `lib/` (the standard library, links resolved), `docs/`, `editors/`, `skills/antt/`; a project mounts `<folder>/lib` in its `antt-project.json` |
 | `scratch-gui` | Scratch 3 editor, static web files (upstream archived at 5.3.0; AGPL-3.0) | once, any arch | contents of `build/`, plus `LICENSE` and `SOURCE.txt` |
 | `excalidraw` | Excalidraw self-hosted app, static web files | once, any arch | contents of `excalidraw-app/build/` |
 
