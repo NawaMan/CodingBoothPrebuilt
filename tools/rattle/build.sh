@@ -66,7 +66,7 @@ echo "$minutes" > "$KEEP/.bootstrapped"
 echo "   built in $minutes minutes; sha256 $HASH"
 
 echo "==> Testing"
-file "$compiler" | grep -q 'statically linked' \
+file "$compiler" | grep -qE 'statically linked|static-pie linked' \
     || { file "$compiler"; echo "error: the compiler is not statically linked" >&2; exit 1; }
 # With no step, the compiler prints its usage and exits 2.
 status=0; "$compiler" > "$WORK/usage.txt" 2>&1 || status=$?
