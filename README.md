@@ -14,39 +14,39 @@ it is useful outside CodingBooth too.
 
 | Tool | What it is | Builds | Asset layout |
 |---|---|---|---|
-| `ocaml` | OCaml compiler, Dune, UTop and OCamlFormat; version is `<compiler>-tools<revision>` | per Ubuntu + arch | complete opam environment; extract to `/opt/ocaml/ocaml-<version>` |
-| `evcxr_jupyter` | Rust Jupyter kernel (upstream ships no linux arm64) | per Ubuntu + arch | `bin/evcxr_jupyter` |
-| `ghc` | GHC as ghcup installs it (whose own install step takes 6-7 minutes in a Docker build) | per Ubuntu + arch | ghcup's `.ghcup/ghc/<version>/` (`bin/`, `lib/`, `share/`), built at `/opt/ghc/ghc-<version>` |
-| `ihaskell` | Haskell Jupyter kernel, for one exact GHC; version is `<ihaskell>-ghc<ghc>` | per Ubuntu + arch | `bin/ihaskell` plus its data files under `store/`; extract to `/opt/ihaskell/ihaskell-<version>` |
-| `hls` | Haskell Language Server, for one exact GHC; version is `<hls>-ghc<ghc>` (ghcup's arm64 builds don't match ghcup's GHC) | per Ubuntu + arch | upstream's installed bindist, as in ghcup's `.ghcup/hls/<hls>/`: `bin/haskell-language-server-<ghc>`, `bin/haskell-language-server-wrapper`, `lib/haskell-language-server-<hls>/` |
-| `hlint` | Haskell linter; upstream ships x86_64 only | per Ubuntu + arch | `hlint` plus `data/`, like upstream's release |
-| `ormolu` | Haskell formatter; upstream ships x86_64 only | per Ubuntu + arch | `ormolu` |
-| `nim` | Nim compiler with nimble, atlas, nimsuggest, nimgrep, nimpretty; nim-lang.org ships x86_64 only | per Ubuntu + arch | upstream's `nim-<version>-linux_x64.tar.xz` tree (`bin/`, `lib/`, `config/`, `pkgs/`, `doc/`) |
-| `goose-lang` | Goose language compiler (aardappel/goose) with its packages, stdlib and TinyCC runtime; upstream ships linux x64 only | per Ubuntu + arch | upstream's `goose-v<version>-linux-x64.tar.gz` tree (`goose`, `stdlib/`, `tcclib/`, `docs/`, `samples/`, ...) |
-| `sqls` | SQL language server; upstream ships linux amd64 only | per Ubuntu + arch | `sqls`, like upstream's release |
-| `heidisql` | HeidiSQL SQL client, its Qt6 Linux build, with the `libQt6Pas` it needs; upstream ships a .deb for amd64 only | per Ubuntu + arch | upstream's `build-qt6-v<version>.tgz` tree (`heidisql`, `locale/`, `*.ini`, `heidisql.png`) plus `lib/libQt6Pas.so.6` |
-| `elm` | Elm compiler 0.19.1, built with GHC 9.2.8 (`ghc-9.2.patch`); upstream ships 0.19.1 for linux x86_64 only (0.19.2 on ships both CPUs) | per Ubuntu + arch | `elm` |
-| `gnupg` | GnuPG 2.5 (gpg, gpg-agent, gpgsm, dirmngr, keyboxd, ...), from the release tarball checked against the GnuPG release keys; upstream ships source only | per Ubuntu + arch | an installed `/usr/local` tree (`bin/`, `sbin/`, `libexec/`, `share/`) plus `RUNTIME-DEPS.txt` and `COPYING` |
-| `protoc-gen-prost` | protoc plugin generating Prost! message code; upstream publishes the crate only | per Ubuntu + arch | `bin/protoc-gen-prost` |
-| `protoc-gen-tonic` | protoc plugin generating Tonic gRPC service code; upstream publishes the crate only | per Ubuntu + arch | `bin/protoc-gen-tonic` |
-| `gonb` | GoNB, the Go Jupyter kernel, built with cgo off; upstream publishes source only | per Ubuntu + arch | `bin/gonb` |
-| `goimports` | goimports from `golang.org/x/tools`, which GoNB runs on every cell, built with cgo off; version is the x/tools tag (`0.53.0`); upstream publishes source only | per Ubuntu + arch | `bin/goimports` |
-| `wails3` | Wails v3 CLI, built with cgo off; upstream publishes no Linux binaries | per Ubuntu + arch | `bin/wails3` |
-| `gopls` | Go language server, which CodingBooth's go template installs in every Go booth, built with cgo off; version is the `golang.org/x/tools/gopls` module tag; upstream publishes source only | per Ubuntu + arch | `bin/gopls` |
+| `antt` | AnTT, the proof assistant of Anthropic's Rattle (anthropics/rattle, `antt/`); upstream publishes no releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only (`ARCHES`), as upstream tests it; built locally with `rattle` of the same commit (`BUILD_ON=local`) | per Ubuntu + arch | `bin/antt`, `bin/antt-core`, `lib/` (the standard library, links resolved), `docs/`, `editors/`, `skills/antt/`; a project mounts `<folder>/lib` in its `antt-project.json` |
+| `bash` | GNU Bash 5.x releases beside the image's own shell (3.2 is in Bash32Ubuntu); version is the tarball's, `5.2.37` or `5.3`; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/bash`, `lib/`, `include/`, `share/`), built at `/opt/bash/bash-<version>` |
+| `bat` | bat, from crates.io with `cargo install --locked` and its default features | per Ubuntu + arch | `bin/bat` plus the crate's licence files |
 | `dlv` | Delve, the Go debugger, installed in every Go booth, built with cgo off; upstream publishes no Linux binaries | per Ubuntu + arch | `bin/dlv` |
+| `elm` | Elm compiler 0.19.1, built with GHC 9.2.8 (`ghc-9.2.patch`); upstream ships 0.19.1 for linux x86_64 only (0.19.2 on ships both CPUs) | per Ubuntu + arch | `elm` |
+| `evcxr_jupyter` | Rust Jupyter kernel (upstream ships no linux arm64) | per Ubuntu + arch | `bin/evcxr_jupyter` |
+| `excalidraw` | Excalidraw self-hosted app, static web files | once, any arch | contents of `excalidraw-app/build/` |
+| `fd-find` | fd (crate `fd-find`), from crates.io with `cargo install --locked` | per Ubuntu + arch | `bin/fd` plus the crate's licence files |
+| `ghc` | GHC as ghcup installs it (whose own install step takes 6-7 minutes in a Docker build) | per Ubuntu + arch | ghcup's `.ghcup/ghc/<version>/` (`bin/`, `lib/`, `share/`), built at `/opt/ghc/ghc-<version>` |
+| `gnupg` | GnuPG 2.5 (gpg, gpg-agent, gpgsm, dirmngr, keyboxd, ...), from the release tarball checked against the GnuPG release keys; upstream ships source only | per Ubuntu + arch | an installed `/usr/local` tree (`bin/`, `sbin/`, `libexec/`, `share/`) plus `RUNTIME-DEPS.txt` and `COPYING` |
+| `goimports` | goimports from `golang.org/x/tools`, which GoNB runs on every cell, built with cgo off; version is the x/tools tag (`0.53.0`); upstream publishes source only | per Ubuntu + arch | `bin/goimports` |
+| `golangci-lint` | Go linter runner, 2.x only (1.x cannot load packages built by current Go), built with cgo off from the `/v2` module | per Ubuntu + arch | `bin/golangci-lint` |
+| `gonb` | GoNB, the Go Jupyter kernel, built with cgo off; upstream publishes source only | per Ubuntu + arch | `bin/gonb` |
+| `goose-lang` | Goose language compiler (aardappel/goose) with its packages, stdlib and TinyCC runtime; upstream ships linux x64 only | per Ubuntu + arch | upstream's `goose-v<version>-linux-x64.tar.gz` tree (`goose`, `stdlib/`, `tcclib/`, `docs/`, `samples/`, ...) |
+| `gopls` | Go language server, which CodingBooth's go template installs in every Go booth, built with cgo off; version is the `golang.org/x/tools/gopls` module tag; upstream publishes source only | per Ubuntu + arch | `bin/gopls` |
+| `heidisql` | HeidiSQL SQL client, its Qt6 Linux build, with the `libQt6Pas` it needs; upstream ships a .deb for amd64 only | per Ubuntu + arch | upstream's `build-qt6-v<version>.tgz` tree (`heidisql`, `locale/`, `*.ini`, `heidisql.png`) plus `lib/libQt6Pas.so.6` |
+| `hey` | HTTP load generator, built with cgo off; upstream ships an amd64 binary only | per Ubuntu + arch | `bin/hey` |
+| `hlint` | Haskell linter; upstream ships x86_64 only | per Ubuntu + arch | `hlint` plus `data/`, like upstream's release |
+| `hls` | Haskell Language Server, for one exact GHC; version is `<hls>-ghc<ghc>` (ghcup's arm64 builds don't match ghcup's GHC) | per Ubuntu + arch | upstream's installed bindist, as in ghcup's `.ghcup/hls/<hls>/`: `bin/haskell-language-server-<ghc>`, `bin/haskell-language-server-wrapper`, `lib/haskell-language-server-<hls>/` |
+| `ihaskell` | Haskell Jupyter kernel, for one exact GHC; version is `<ihaskell>-ghc<ghc>` | per Ubuntu + arch | `bin/ihaskell` plus its data files under `store/`; extract to `/opt/ihaskell/ihaskell-<version>` |
+| `make` | GNU Make at a pinned release, for a booth that names one instead of Ubuntu's package; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/make`, `include/`, `share/`), built at `/opt/make/make-<version>` |
+| `nim` | Nim compiler with nimble, atlas, nimsuggest, nimgrep, nimpretty; nim-lang.org ships x86_64 only | per Ubuntu + arch | upstream's `nim-<version>-linux_x64.tar.xz` tree (`bin/`, `lib/`, `config/`, `pkgs/`, `doc/`) |
+| `ocaml` | OCaml compiler, Dune, UTop and OCamlFormat; version is `<compiler>-tools<revision>` | per Ubuntu + arch | complete opam environment; extract to `/opt/ocaml/ocaml-<version>` |
+| `ormolu` | Haskell formatter; upstream ships x86_64 only | per Ubuntu + arch | `ormolu` |
 | `protoc-gen-go` | protoc plugin generating Go message code, built with cgo off; version is the `google.golang.org/protobuf` tag | per Ubuntu + arch | `bin/protoc-gen-go` |
 | `protoc-gen-go-grpc` | protoc plugin generating Go gRPC service code, built with cgo off; version is its own module's tag (`cmd/protoc-gen-go-grpc/v<version>`) | per Ubuntu + arch | `bin/protoc-gen-go-grpc` |
-| `golangci-lint` | Go linter runner, 2.x only (1.x cannot load packages built by current Go), built with cgo off from the `/v2` module | per Ubuntu + arch | `bin/golangci-lint` |
-| `hey` | HTTP load generator, built with cgo off; upstream ships an amd64 binary only | per Ubuntu + arch | `bin/hey` |
-| `ripgrep` | ripgrep (`rg`), from crates.io with `cargo install --locked` | per Ubuntu + arch | `bin/rg` plus the crate's licence files |
-| `fd-find` | fd (crate `fd-find`), from crates.io with `cargo install --locked` | per Ubuntu + arch | `bin/fd` plus the crate's licence files |
-| `bat` | bat, from crates.io with `cargo install --locked` and its default features | per Ubuntu + arch | `bin/bat` plus the crate's licence files |
-| `make` | GNU Make at a pinned release, for a booth that names one instead of Ubuntu's package; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/make`, `include/`, `share/`), built at `/opt/make/make-<version>` |
-| `bash` | GNU Bash 5.x releases beside the image's own shell (3.2 is in Bash32Ubuntu); version is the tarball's, `5.2.37` or `5.3`; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/bash`, `lib/`, `include/`, `share/`), built at `/opt/bash/bash-<version>` |
-| `antt` | AnTT, the proof assistant of Anthropic's Rattle (anthropics/rattle, `antt/`); upstream publishes no releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only (`ARCHES`), as upstream tests it; built locally with `rattle` of the same commit (`BUILD_ON=local`) | per Ubuntu + arch | `bin/antt`, `bin/antt-core`, `lib/` (the standard library, links resolved), `docs/`, `editors/`, `skills/antt/`; a project mounts `<folder>/lib` in its `antt-project.json` |
+| `protoc-gen-prost` | protoc plugin generating Prost! message code; upstream publishes the crate only | per Ubuntu + arch | `bin/protoc-gen-prost` |
+| `protoc-gen-tonic` | protoc plugin generating Tonic gRPC service code; upstream publishes the crate only | per Ubuntu + arch | `bin/protoc-gen-tonic` |
 | `rattle` | Rattle's compiler (anthropics/rattle), from its self-hosting `./bootstrap.sh` (4-6 hours on 12 cores, 32 GiB), with the source tree a project builds against; upstream publishes no compiler, releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only; built locally (`BUILD_ON=local`) | per Ubuntu + arch | the upstream tree without `.git` and `antt/mathlib`: `rattle/` (the compiler at `rattle/build/rattle`, its bootstrap-printed sha256 in `rattle/build/rattle.sha256`), `antt/`, `x86-model/`, `skills/`; a Bazel project uses `local_path_override(module_name = "rattle", path = "<folder>/rattle")` |
+| `ripgrep` | ripgrep (`rg`), from crates.io with `cargo install --locked` | per Ubuntu + arch | `bin/rg` plus the crate's licence files |
 | `scratch-gui` | Scratch 3 editor, static web files (upstream archived at 5.3.0; AGPL-3.0) | once, any arch | contents of `build/`, plus `LICENSE` and `SOURCE.txt` |
-| `excalidraw` | Excalidraw self-hosted app, static web files | once, any arch | contents of `excalidraw-app/build/` |
+| `sqls` | SQL language server; upstream ships linux amd64 only | per Ubuntu + arch | `sqls`, like upstream's release |
+| `wails3` | Wails v3 CLI, built with cgo off; upstream publishes no Linux binaries | per Ubuntu + arch | `bin/wails3` |
 
 Every tarball unpacks to a single folder named after the asset, holding the files above plus
 `BUILD-INFO.txt` (source, compiler or Node version, build time). Each `.tar.gz` has a matching
