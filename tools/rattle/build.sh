@@ -20,9 +20,9 @@ limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
 COMMIT="${VERSION##*-}"
 [[ "$COMMIT" =~ ^[0-9a-f]{7,40}$ ]] || { echo "error: '$VERSION' names no commit" >&2; exit 1; }
 
-# RATTLE_KEEP: a folder that outlives the container (local/weekly.sh mounts one), so a run
+# CB_KEEP: a folder that outlives the container (local/weekly.sh mounts one), so a run
 # that fails after the bootstrap does not bootstrap again. Without it, all goes in $WORK.
-KEEP="${RATTLE_KEEP:-$WORK}/$VERSION"
+KEEP="${CB_KEEP:-$WORK}/$VERSION"
 SRC="$KEEP/src"
 log="$KEEP/bootstrap.log"
 mkdir -p "$KEEP"
