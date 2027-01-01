@@ -118,6 +118,8 @@ jobs:
             mode=$(source "tools/$tool/tool.conf" && echo "$ARCH_MODE")
             # ARCHES in tool.conf narrows a native tool to the CPUs upstream doesn't cover.
             only=$(source "tools/$tool/tool.conf" && echo "${ARCHES:-}")
+            # BUILD_ON=local: too big for these runners; local/weekly.sh builds and publishes it.
+            build_on=$(source "tools/$tool/tool.conf" && echo "${BUILD_ON:-}")
             versions=("${requested[@]}")
             if [[ "${versions[*]}" == latest || "${versions[*]}" == tracked ]]; then
               lookup=(); [[ "${versions[*]}" == tracked ]] && lookup=(--tracked)
@@ -143,6 +145,8 @@ jobs:
                 asset=$(cb_asset_name "$tool" "$version" "$mode" "ubuntu$UBUNTU" "$a")
                 if grep -qxF "$asset.tar.gz" <<< "$existing" && [[ "$FORCE" != true ]]; then
                   action="skip (already published)"
+                elif [[ "$build_on" == local ]]; then
+                  action="left to local/weekly.sh (BUILD_ON=local)"
                 else
                   action="build"
                   # Host runner only; the build itself runs in an ubuntu:$UBUNTU container.

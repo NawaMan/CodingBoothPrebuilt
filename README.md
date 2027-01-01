@@ -3,7 +3,9 @@
 Prebuilt binaries and web bundles for [CodingBooth](https://github.com/NawaMan/CodingBooth) setups
 that would otherwise compile from source while a booth image builds. Each one is built in
 GitHub Actions, natively on x86_64 and arm64 runners, inside the Ubuntu version CodingBooth's
-base image uses, then smoke-tested and published as a GitHub Release asset.
+base image uses, then smoke-tested and published as a GitHub Release asset — except `rattle` and
+`antt`, which are built the same way on the maintainer's machine, because Rattle's bootstrap needs
+32 GiB of memory for hours: see [Built locally](#built-locally).
 
 Bash 3.2 lives in its own repo, [Bash32Ubuntu](https://github.com/NawaMan/Bash32Ubuntu), because
 it is useful outside CodingBooth too.
@@ -41,7 +43,8 @@ it is useful outside CodingBooth too.
 | `bat` | bat, from crates.io with `cargo install --locked` and its default features | per Ubuntu + arch | `bin/bat` plus the crate's licence files |
 | `make` | GNU Make at a pinned release, for a booth that names one instead of Ubuntu's package; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/make`, `include/`, `share/`), built at `/opt/make/make-<version>` |
 | `bash` | GNU Bash 5.x releases beside the image's own shell (3.2 is in Bash32Ubuntu); version is the tarball's, `5.2.37` or `5.3`; upstream ships source only | per Ubuntu + arch | the installed prefix (`bin/bash`, `lib/`, `include/`, `share/`), built at `/opt/bash/bash-<version>` |
-| `antt` | AnTT, the proof assistant of Anthropic's Rattle (anthropics/rattle, `antt/`); upstream publishes no releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only (`ARCHES`), as upstream tests it | per Ubuntu + arch | `bin/antt`, `bin/antt-core`, `lib/` (the standard library, links resolved), `docs/`, `editors/`, `skills/antt/`; a project mounts `<folder>/lib` in its `antt-project.json` |
+| `antt` | AnTT, the proof assistant of Anthropic's Rattle (anthropics/rattle, `antt/`); upstream publishes no releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only (`ARCHES`), as upstream tests it; built locally with `rattle` of the same commit (`BUILD_ON=local`) | per Ubuntu + arch | `bin/antt`, `bin/antt-core`, `lib/` (the standard library, links resolved), `docs/`, `editors/`, `skills/antt/`; a project mounts `<folder>/lib` in its `antt-project.json` |
+| `rattle` | Rattle's compiler (anthropics/rattle), from its self-hosting `./bootstrap.sh` (4-6 hours on 12 cores, 32 GiB), with the source tree a project builds against; upstream publishes no compiler, releases or tags, so the version is `<commit date>-<short commit>`; x86_64 only; built locally (`BUILD_ON=local`) | per Ubuntu + arch | the upstream tree without `.git` and `antt/mathlib`: `rattle/` (the compiler at `rattle/build/rattle`, its bootstrap-printed sha256 in `rattle/build/rattle.sha256`), `antt/`, `x86-model/`, `skills/`; a Bazel project uses `local_path_override(module_name = "rattle", path = "<folder>/rattle")` |
 | `scratch-gui` | Scratch 3 editor, static web files (upstream archived at 5.3.0; AGPL-3.0) | once, any arch | contents of `build/`, plus `LICENSE` and `SOURCE.txt` |
 | `excalidraw` | Excalidraw self-hosted app, static web files | once, any arch | contents of `excalidraw-app/build/` |
 
@@ -193,6 +196,37 @@ half of this rule.
 docker run --rm -v "$PWD:/src" -w /src ubuntu:26.04 ./build.sh evcxr_jupyter 0.22.0 dist   # root-owned output in ./dist
 ./latest.sh evcxr_jupyter             # on the host; needs curl and jq
 ./latest.sh --tracked ghc             # every version the weekly run keeps published
+```
+
+### Built locally
+
+A tool whose `tool.conf` says `BUILD_ON=local` is too big for GitHub's standard runners (4 CPUs,
+16 GB, 6 hours): today `rattle`, whose bootstrap needs 32 GiB for hours, and `antt`, which is built
+with it so that CodingBooth's `latest` of the two are of one commit (the compiler contains the AnTT
+it was built with). The workflow lists such a tool in its summary and leaves it to
+`local/weekly.sh`, which runs on the maintainer's machine every Monday:
+
+1. Looks up each local tool's `latest.sh` and skips versions already published.
+2. Builds the rest with this repo's `build.sh` in an `ubuntu:<CodingBooth's>` container (memory
+   capped at 48g), as the workflow would.
+3. Runs each tool's `verify.sh` in a new container: for `rattle`, an ordinary user proves, builds
+   and runs upstream's `tests/outside` against the unpacked asset.
+4. Publishes only when every tool built and verified, so `antt` and `rattle` go out together.
+
+It runs what is on `origin/main`, from a clone of its own, never a working checkout. The token it
+publishes with never needs typing: `local/install.sh key` makes a GPG key with no passphrase in a
+GnuPG home of its own, the token is exported from [Folio](https://github.com/NawaMan/EnvFolio)
+locked to that key (`folio export --secrets --to <key>`), and the systemd user unit that
+`local/install.sh timer` writes opens it with `folio exec --from <export>`. Use a fine-grained
+token for this repository only (Contents: read and write), since whoever can read the job's
+folder can publish with it.
+
+```sh
+local/weekly.sh --dry-run             # what it would build; no token needed
+local/install.sh key                  # once: the job's key, then the Folio steps it prints
+local/install.sh timer                # once: the clone, the units, the weekly timer
+local/install.sh status               # the timer, the last run, the key and the export
+journalctl --user -u cb-prebuilt-weekly -f
 ```
 
 ## Adding a tool
